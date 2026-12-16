@@ -4,6 +4,8 @@
 
 ## v2.2.1 (UNRELEASED)
 
+* Add a Reset shortcuts button to the Plot preferences widget. ([#106](https://github.com/hyperspy/hyperspy_gui_ipywidgets/pull/106))
+
 
 ## v2.2.0 (2026-11-27)
 * Add support for Python 3.14 and 3.15; drop support for Python 3.9 and 3.10.

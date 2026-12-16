@@ -102,7 +102,23 @@ def show_preferences_widget(obj, **kwargs):
 
     save_button.on_click(on_button_clicked)
 
-    container = ipywidgets.VBox([ipytabs_, save_button])
+    buttons = [save_button]
+    if hasattr(obj.Plot, "reset_shortcuts"):
+        reset_button = ipywidgets.Button(
+            description="Reset shortcuts",
+            tooltip=(
+                "Restore default keyboard shortcuts (click Save to keep them)"
+            ),
+        )
+        wdict["reset_shortcuts_button"] = reset_button
+
+        def on_reset_button_clicked(b):
+            obj.Plot.reset_shortcuts()
+
+        reset_button.on_click(on_reset_button_clicked)
+        buttons.append(reset_button)
+
+    container = ipywidgets.VBox([ipytabs_, ipywidgets.HBox(buttons)])
     return {
         "widget": container,
         "wdict": wdict,
