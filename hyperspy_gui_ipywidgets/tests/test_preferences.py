@@ -28,6 +28,7 @@ from hyperspy_gui_ipywidgets.tests.utils import KWARGS
 module_list = [hs]
 try:
     import exspy
+
     module_list.append(exspy)
 except Exception:
     # exspy is not installed
@@ -41,18 +42,17 @@ except Exception:
 def test_reset_shortcuts_button_updates_linked_widgets():
     plot = hs.preferences.Plot
     names = (
-        "platform_shortcuts",
-        "modifier_dims_01",
-        "modifier_dims_23",
-        "modifier_dims_45",
+        "key_navigation_left",
+        "key_navigation_dimension_right",
         "key_toggle_log",
         "key_toggle_residual",
     )
     original = {name: getattr(plot, name) for name in names}
     original_cmap = plot.cmap_signal
     try:
+        plot.key_navigation_left = "ctrl+h"
+        plot.key_navigation_dimension_right = "alt+j"
         plot.key_toggle_log = "g"
-        plot.modifier_dims_01 = "ctrl"
         plot.key_toggle_residual = "z"
         plot.cmap_signal = "magma"
         wd = hs.preferences.gui(**KWARGS)["ipywidgets"]["wdict"]
@@ -60,24 +60,19 @@ def test_reset_shortcuts_button_updates_linked_widgets():
         reset_button = wd["reset_shortcuts_button"]
         reset_button._click_handlers(reset_button)
 
-        expected_modifier = "shift"
-        assert plot.platform_shortcuts == "auto"
-        assert plot.modifier_dims_01 == expected_modifier
+        assert plot.key_navigation_left == "shift+left"
+        assert plot.key_navigation_dimension_right == "ctrl+shift+right"
         assert plot.key_toggle_log == "l"
         assert plot.key_toggle_residual == "d"
         assert plot.cmap_signal == "magma"
-        assert wd["tab_Plot"]["modifier_dims_01"].value == expected_modifier
+        assert wd["tab_Plot"]["key_navigation_left"].value == "shift+left"
+        assert (
+            wd["tab_Plot"]["key_navigation_dimension_right"].value == "ctrl+shift+right"
+        )
         assert wd["tab_Plot"]["key_toggle_log"].value == "l"
         assert wd["tab_Plot"]["key_toggle_residual"].value == "d"
     finally:
-        plot.platform_shortcuts = original["platform_shortcuts"]
-        plot.trait_set(
-            **{
-                name: original[name]
-                for name in names
-                if name != "platform_shortcuts"
-            }
-        )
+        plot.trait_set(**original)
         plot.cmap_signal = original_cmap
 
 
@@ -87,8 +82,9 @@ def test_preferences(module):
     for tabkey, tabvalue in wd.items():
         if tabkey.startswith("tab_"):
             for key, value in tabvalue.items():
-                assert getattr(
-                    getattr(module.preferences, tabkey[4:]), key) == value.value
+                assert (
+                    getattr(getattr(module.preferences, tabkey[4:]), key) == value.value
+                )
                 value_bk = value.value
                 if isinstance(value, ipywidgets.Checkbox):
                     value.value = not value
@@ -101,6 +97,7 @@ def test_preferences(module):
                 elif isinstance(value, ipywidgets.Dropdown):
                     options = set(value.options) - set(value.value)
                     value.value = options.pop()
-                assert getattr(
-                    getattr(module.preferences, tabkey[4:]), key) == value.value
+                assert (
+                    getattr(getattr(module.preferences, tabkey[4:]), key) == value.value
+                )
                 value.value = value_bk
