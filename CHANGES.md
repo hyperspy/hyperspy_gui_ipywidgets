@@ -4,7 +4,7 @@
 
 ## v2.2.1 (UNRELEASED)
 
-* Add a Reset shortcuts button to the Plot preferences widget. ([#106](https://github.com/hyperspy/hyperspy_gui_ipywidgets/pull/106))
+* Add a Reset shortcuts button to the Plot preferences widget and per-axis checkbox controls for selecting arrow-key navigation dimensions in the axes and navigation sliders GUIs. ([#106](https://github.com/hyperspy/hyperspy_gui_ipywidgets/pull/106))
 
 
 ## v2.2.0 (2026-11-27)
